@@ -1,84 +1,50 @@
 import { render, screen } from '@testing-library/react';
-import Home from '@/app/page';
 
-// Mock the next/link component
+// Mock next/link
 jest.mock('next/link', () => {
-  return function MockLink({
-    children,
-    href,
-  }: {
-    children: React.ReactNode;
-    href: string;
-  }) {
+  return function MockLink({ children, href }: { children: React.ReactNode; href: string }) {
     return <a href={href}>{children}</a>;
   };
 });
 
-// Mock the layout components
-jest.mock('@/components/layout/Header', () => {
-  return function MockHeader() {
-    return <header data-testid="header">Header</header>;
-  };
-});
+// Mock contexts
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({
+    t: (key: string) => key,
+    lang: 'vi',
+    setLang: jest.fn(),
+  }),
+  LanguageProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
-jest.mock('@/components/layout/Footer', () => {
-  return function MockFooter() {
-    return <footer data-testid="footer">Footer</footer>;
-  };
-});
+jest.mock('@/contexts/BookingContext', () => ({
+  useBooking: () => ({
+    state: { currentStep: 0, serviceType: null, selectedColorIds: [] },
+    dispatch: jest.fn(),
+  }),
+  BookingProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+import Home from '@/app/(client)/page';
 
 describe('Home Page', () => {
-  it('renders the main heading', () => {
+  it('renders without crashing', () => {
     render(<Home />);
-
-    expect(screen.getByText('Đi theo những bóng mây')).toBeInTheDocument();
-    expect(screen.getByText('Following the Clouds')).toBeInTheDocument();
   });
 
-  it('renders the hero description', () => {
+  it('renders a booking CTA link', () => {
     render(<Home />);
-
-    expect(
-      screen.getByText(/Plan your perfect journey with personalized travel itineraries/i)
-    ).toBeInTheDocument();
+    const bookingLinks = screen
+      .getAllByRole('link')
+      .filter((el) => el.getAttribute('href') === '/booking');
+    expect(bookingLinks.length).toBeGreaterThan(0);
   });
 
-  it('renders call-to-action buttons', () => {
+  it('renders service package cards', () => {
     render(<Home />);
-
-    expect(screen.getByRole('link', { name: /start planning/i })).toHaveAttribute('href', '/plan');
-    expect(screen.getByRole('link', { name: /explore destinations/i })).toHaveAttribute(
-      'href',
-      '/explore'
-    );
-  });
-
-  it('renders all feature cards', () => {
-    render(<Home />);
-
-    const featureTitles = [
-      'Personalized Itineraries',
-      'Discover Activities',
-      'Dining & Nightlife',
-      'Accommodation',
-      'Flight Booking',
-      'Expert Agents',
-    ];
-
-    featureTitles.forEach((title) => {
-      expect(screen.getByText(title)).toBeInTheDocument();
-    });
-  });
-
-  it('renders the header component', () => {
-    render(<Home />);
-
-    expect(screen.getByTestId('header')).toBeInTheDocument();
-  });
-
-  it('renders the footer component', () => {
-    render(<Home />);
-
-    expect(screen.getByTestId('footer')).toBeInTheDocument();
+    // Should render the 3 service types
+    expect(screen.getByText('149.000 ₫')).toBeInTheDocument();
+    expect(screen.getByText('249.000 ₫')).toBeInTheDocument();
+    expect(screen.getByText('349.000 ₫')).toBeInTheDocument();
   });
 });

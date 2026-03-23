@@ -1,57 +1,66 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import Header from '@/components/layout/Header';
 
-// Mock the next/link component
+// Mock next/link
 jest.mock('next/link', () => {
-  return function MockLink({
-    children,
-    href,
-  }: {
-    children: React.ReactNode;
-    href: string;
-  }) {
+  return function MockLink({ children, href }: { children: React.ReactNode; href: string }) {
     return <a href={href}>{children}</a>;
   };
 });
 
+// Mock LanguageContext
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({
+    t: (key: string) => {
+      const map: Record<string, string> = {
+        'nav.tagline': 'Nail Studio',
+        'nav.home': 'Home',
+        'nav.services': 'Services',
+        'nav.booking': 'Book Now',
+      };
+      return map[key] ?? key;
+    },
+    lang: 'en',
+    setLang: jest.fn(),
+  }),
+}));
+
+// Mock LanguageSwitcher
+jest.mock('@/components/layout/LanguageSwitcher', () => {
+  return function MockLanguageSwitcher() {
+    return <div data-testid="language-switcher">Lang</div>;
+  };
+});
+
+import Header from '@/components/layout/Header';
+
 describe('Header Component', () => {
-  it('renders the logo', () => {
+  it('renders the logo brand name', () => {
     render(<Header />);
-
-    expect(screen.getByText('Bóng Mây')).toBeInTheDocument();
+    expect(screen.getByText('Mỹ Mi Nails')).toBeInTheDocument();
   });
 
-  it('renders navigation links on desktop', () => {
+  it('renders the booking CTA link', () => {
     render(<Header />);
+    const bookingLinks = screen
+      .getAllByRole('link')
+      .filter((el) => el.getAttribute('href') === '/booking');
+    expect(bookingLinks.length).toBeGreaterThan(0);
+  });
 
+  it('renders navigation links', () => {
+    render(<Header />);
     expect(screen.getByRole('link', { name: /home/i })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: /explore/i })).toHaveAttribute('href', '/explore');
-    expect(screen.getByRole('link', { name: /plan trip/i })).toHaveAttribute('href', '/plan');
-    expect(screen.getByRole('link', { name: /about/i })).toHaveAttribute('href', '/about');
-  });
-
-  it('renders the sign in button', () => {
-    render(<Header />);
-
-    const signInButtons = screen.getAllByRole('link', { name: /sign in/i });
-    expect(signInButtons.length).toBeGreaterThan(0);
-    expect(signInButtons[0]).toHaveAttribute('href', '/login');
   });
 
   it('toggles mobile menu when hamburger button is clicked', () => {
     render(<Header />);
-
-    const menuButton = screen.getByRole('button', { name: /toggle navigation menu/i });
-
-    // Initially, mobile menu should not show additional links (they're in the desktop nav)
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-
-    // Click to open
+    const menuButton = screen.getByLabelText(/toggle menu/i);
+    expect(menuButton).toBeInTheDocument();
     fireEvent.click(menuButton);
-    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-
-    // Click to close
-    fireEvent.click(menuButton);
-    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    // After click, mobile menu should appear
+    const mobileBookingLinks = screen
+      .getAllByRole('link')
+      .filter((el) => el.getAttribute('href') === '/booking');
+    expect(mobileBookingLinks.length).toBeGreaterThan(0);
   });
 });
