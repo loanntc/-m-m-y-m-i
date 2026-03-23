@@ -18,7 +18,8 @@ interface ServiceGroupProps {
   toggleService: (id: AdditionalServiceId) => void;
   updateFingers: (id: AdditionalServiceId, fingers: number[]) => void;
   setFingerPickerForId: (id: AdditionalServiceId | null) => void;
-  t: (k: string) => string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  t: (k: any) => string;
 }
 
 function ServiceGroup({
