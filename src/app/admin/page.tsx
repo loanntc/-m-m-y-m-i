@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { SERVICE_PACKAGES } from '@/data/services';
 import { NAIL_COLORS } from '@/data/colors';
@@ -495,13 +495,10 @@ function StatsCards({ bookings }: { bookings: BookingRecord[] }) {
 // ─── Main admin dashboard ─────────────────────────────────────
 export default function AdminPage() {
   const { t, lang } = useLanguage();
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('admin_auth') === '1';
-    }
-    return false;
-  });
-  const [bookings, setBookings] = useState<BookingRecord[]>([]);
+  const initialLoggedIn =
+    typeof window !== 'undefined' && sessionStorage.getItem('admin_auth') === '1';
+  const [isLoggedIn, setIsLoggedIn] = useState(initialLoggedIn);
+  const [bookings, setBookings] = useState<BookingRecord[]>(initialLoggedIn ? getBookings() : []);
   const [activeTab, setActiveTab] = useState<'bookings' | 'schedule'>('bookings');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -511,19 +508,20 @@ export default function AdminPage() {
     setBookings(getBookings());
   }, []);
 
-  // Load bookings when login state changes - intentional data sync
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    if (isLoggedIn) loadBookings();
-  }, [isLoggedIn, loadBookings]);
-
   const handleLogout = () => {
     sessionStorage.removeItem('admin_auth');
     setIsLoggedIn(false);
   };
 
   if (!isLoggedIn) {
-    return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;
+    return (
+      <LoginScreen
+        onLogin={() => {
+          setIsLoggedIn(true);
+          setBookings(getBookings());
+        }}
+      />
+    );
   }
 
   const filtered = bookings.filter((b) => {
