@@ -2,95 +2,107 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Header() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'Explore', href: '/explore' },
-    { name: 'Plan Trip', href: '/plan' },
-    { name: 'About', href: '/about' },
-  ];
+  const { t } = useLanguage();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/80">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-rose-100 bg-white/90 backdrop-blur-md shadow-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <span className="text-2xl">☁️</span>
-          <span className="text-xl font-bold text-slate-900 dark:text-white">Bóng Mây</span>
+        <Link href="/" className="flex items-center gap-2 group">
+          <span className="text-2xl" aria-hidden="true">
+            💅
+          </span>
+          <div>
+            <span className="block text-lg font-bold tracking-tight text-rose-500 leading-tight group-hover:text-rose-600 transition-colors">
+              Mỹ Mi Nails
+            </span>
+            <span className="block text-xs text-rose-300 leading-tight">{t('nav.tagline')}</span>
+          </div>
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 md:flex">
-          {navigation.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className="text-sm font-medium text-slate-600 transition-colors hover:text-sky-600 dark:text-slate-300 dark:hover:text-sky-400"
-            >
-              {item.name}
-            </Link>
-          ))}
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-6 md:flex">
           <Link
-            href="/login"
-            className="rounded-full bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
+            href="/"
+            className="text-sm font-medium text-neutral-600 hover:text-rose-500 transition-colors"
           >
-            Sign In
+            {t('nav.home')}
           </Link>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          className="inline-flex items-center justify-center rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white md:hidden"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-expanded={isMobileMenuOpen}
-          aria-label="Toggle navigation menu"
-        >
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="1.5"
-            stroke="currentColor"
+          <Link
+            href="/#services"
+            className="text-sm font-medium text-neutral-600 hover:text-rose-500 transition-colors"
           >
-            {isMobileMenuOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-              />
-            )}
-          </svg>
-        </button>
-      </nav>
+            {t('nav.services')}
+          </Link>
+          <Link
+            href="/booking"
+            className="rounded-full bg-rose-400 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-rose-500 transition-all hover:shadow-md"
+          >
+            {t('nav.booking')}
+          </Link>
+          <LanguageSwitcher />
+        </nav>
 
-      {/* Mobile Navigation */}
-      {isMobileMenuOpen && (
-        <div className="border-t border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 md:hidden">
-          <div className="space-y-1 px-4 py-4">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="block rounded-lg px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {item.name}
-              </Link>
-            ))}
+        {/* Mobile */}
+        <div className="flex items-center gap-3 md:hidden">
+          <LanguageSwitcher />
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="rounded-lg p-2 text-rose-400 hover:bg-rose-50 transition-colors"
+            aria-label="Toggle menu"
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {mobileOpen ? (
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              ) : (
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <div className="border-t border-rose-100 bg-white px-4 py-4 md:hidden">
+          <nav className="flex flex-col gap-3">
             <Link
-              href="/login"
-              className="mt-4 block rounded-full bg-sky-600 px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-sky-700"
-              onClick={() => setIsMobileMenuOpen(false)}
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              className="py-2 text-sm font-medium text-neutral-600 hover:text-rose-500 transition-colors"
             >
-              Sign In
+              {t('nav.home')}
             </Link>
-          </div>
+            <Link
+              href="/#services"
+              onClick={() => setMobileOpen(false)}
+              className="py-2 text-sm font-medium text-neutral-600 hover:text-rose-500 transition-colors"
+            >
+              {t('nav.services')}
+            </Link>
+            <Link
+              href="/booking"
+              onClick={() => setMobileOpen(false)}
+              className="w-full rounded-full bg-rose-400 px-5 py-2.5 text-center text-sm font-semibold text-white shadow hover:bg-rose-500 transition-all"
+            >
+              {t('nav.booking')}
+            </Link>
+          </nav>
         </div>
       )}
     </header>
